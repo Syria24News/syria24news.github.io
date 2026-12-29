@@ -1,0 +1,67 @@
+# لوحة تحرير «مدونة حسان الضويحي» (Pages CMS): https://app.pagescms.org
+# كل ما يُحفظ من اللوحة يبنيه GitHub تلقائياً (مهمة «مدونة حسان»)، ويظهر خلال دقيقة أو دقيقتين.
+
+media:
+  input: blog/media
+  output: /blog/media
+
+content:
+  - name: writings
+    label: كتاباتي
+    type: collection
+    path: blog/content
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{hour}{minute}{second}.html"
+    view:
+      primary: title
+      fields: [title, category, date]
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: العنوان
+        type: string
+        required: true
+      - name: category
+        label: التصنيف
+        type: select
+        required: true
+        default: خواطر
+        options:
+          values: [مقالات, خواطر, أفكار]
+      - name: date
+        label: تاريخ النشر
+        type: date
+        required: true
+      - name: summary
+        label: سطر قصير يظهر في البطاقة (اختياري)
+        type: text
+      - name: draft
+        label: مسودة (لا تظهر في المدونة)
+        type: boolean
+        default: false
+      - name: body
+        label: النص (العناوين الكبيرة تظهر في المحتويات)
+        type: rich-text
+        options:
+          format: html
+
+  - name: site
+    label: إعدادات المدونة
+    type: file
+    path: blog/site.yml
+    format: yaml
+    fields:
+      - name: name
+        label: الاسم
+        type: string
+        required: true
+      - name: about
+        label: الجملة تحت الاسم
+        type: string
+      - name: noindex
+        label: إخفاء المدونة عن محركات البحث (يبقى مفعّلاً على العنوان المؤقت)
+        type: boolean
