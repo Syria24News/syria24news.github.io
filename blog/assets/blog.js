@@ -23,6 +23,9 @@
     var input = document.querySelector('.search.big input');
     var count = document.querySelector('.count');
     var empty = document.querySelector('.empty');
+    var pager = document.querySelector('.pager');
+    var PER = 12;
+    var page = Math.max(1, parseInt(params.get('p'), 10) || 1);
     if (input && params.get('q')) input.value = params.get('q');
 
     function label(n) {
@@ -39,13 +42,16 @@
     }
     function apply() {
       var q = norm(input ? input.value.trim() : '');
-      var shown = 0;
-      cards.forEach(function (c) {
-        var ok = (cat === 'الكل' || c.getAttribute('data-cat') === cat) &&
+      var match = cards.filter(function (c) {
+        return (cat === 'الكل' || c.getAttribute('data-cat') === cat) &&
           (!q || norm(c.getAttribute('data-text')).indexOf(q) !== -1);
-        c.hidden = !ok;
-        if (ok) shown++;
       });
+      var shown = match.length;
+      var pages = Math.max(1, Math.ceil(shown / PER));
+      if (page > pages) page = pages;
+      cards.forEach(function (c) { c.hidden = true; });
+      match.slice((page - 1) * PER, page * PER).forEach(function (c) { c.hidden = false; });
+      drawPager(pages);
       chips.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cat') === cat ? 'true' : 'false'); });
       document.querySelectorAll('.sections a').forEach(function (a) {
         var u = new URL(a.href, location.href);
@@ -56,8 +62,38 @@
       if (count) count.textContent = label(shown);
       if (empty) empty.hidden = shown !== 0;
     }
+    function setParam(k, v) {
+      var u = new URL(location.href);
+      if (v) u.searchParams.set(k, v); else u.searchParams.delete(k);
+      history.replaceState(null, '', u);
+    }
+    function drawPager(pages) {
+      if (!pager) return;
+      pager.hidden = pages < 2;
+      if (pages < 2) { pager.innerHTML = ''; return; }
+      var html = '<button type="button" data-p="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>السابقة</button>';
+      for (var i = 1; i <= pages; i++) {
+        if (pages > 7 && i > 1 && i < pages && Math.abs(i - page) > 1) {
+          if (i === 2 || i === pages - 1) html += '<span aria-hidden="true">…</span>';
+          continue;
+        }
+        html += '<button type="button" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + '>' + i + '</button>';
+      }
+      html += '<button type="button" data-p="' + (page + 1) + '"' + (page === pages ? ' disabled' : '') + '>التالية</button>';
+      pager.innerHTML = html;
+    }
+    if (pager) pager.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      page = parseInt(b.getAttribute('data-p'), 10) || 1;
+      setParam('p', page > 1 ? String(page) : '');
+      apply();
+      var head = document.querySelector('.list-head');
+      if (head) head.scrollIntoView({ block: 'start' });
+    });
     chips.forEach(function (b) {
       b.addEventListener('click', function () {
+        page = 1; setParam('p', '');
         cat = b.getAttribute('data-cat');
         var u = new URL(location.href);
         if (cat === 'الكل') u.searchParams.delete('c'); else u.searchParams.set('c', cat);
@@ -66,7 +102,7 @@
       });
     });
     if (input) {
-      input.addEventListener('input', apply);
+      input.addEventListener('input', function () { page = 1; setParam('p', ''); apply(); });
       input.form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
     }
     apply();

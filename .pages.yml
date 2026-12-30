@@ -65,6 +65,9 @@ content:
       - name: about
         label: الجملة تحت العنوان
         type: string
+      - name: note
+        label: السطر الصغير أسفل كل صفحة
+        type: string
       - name: noindex
         label: إخفاء المدونة عن محركات البحث (يبقى مفعّلاً على العنوان المؤقت)
         type: boolean

@@ -40,6 +40,7 @@ def load_site():
         "name": str(data.get("name") or "حسان الضويحي").strip(),
         "title": str(data.get("title") or "رأيٌ وفكر").strip(),
         "about": str(data.get("about") or "").strip(),
+        "note": str(data.get("note") if data.get("note") is not None else "آراء شخصية لا تمثل سوريا 24.").strip(),
         "noindex": bool(data.get("noindex", True)),
     }
 
@@ -176,7 +177,8 @@ def header(site, base, active):
 
 
 def footer(site):
-    return f"""<footer class="foot">© {date.today().year} {e(site['name'])}. جميع الحقوق محفوظة.</footer>
+    note = f'<p class="note">{e(site["note"])}</p>' if site["note"] else ""
+    return f"""<footer class="foot"><p>© {date.today().year} {e(site['name'])}، جميع الحقوق محفوظة.</p>{note}</footer>
 """
 
 
@@ -224,6 +226,7 @@ def build_home(site, posts, ver):
 {cards}
 </div>
 <p class="empty" hidden>لا توجد كتابات تطابق ما تبحث عنه.</p>
+<nav class="pager" aria-label="صفحات الكتابات" hidden></nav>
 </main>
 """
     out += footer(site)
