@@ -81,6 +81,7 @@
       ticking = false;
       var cur = heads[0];
       heads.forEach(function (h) { if (h.getBoundingClientRect().top < 180) cur = h; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = heads[heads.length - 1];
       tocLinks.forEach(function (a) { a.classList.toggle('on', !!cur && a.getAttribute('href') === '#' + cur.id); });
     }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });

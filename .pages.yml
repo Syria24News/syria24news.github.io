@@ -59,8 +59,11 @@ content:
         label: الاسم
         type: string
         required: true
+      - name: title
+        label: العنوان الكبير في الصفحة الأولى (الكلمة الأخيرة تظهر بالأخضر)
+        type: string
       - name: about
-        label: الجملة تحت الاسم
+        label: الجملة تحت العنوان
         type: string
       - name: noindex
         label: إخفاء المدونة عن محركات البحث (يبقى مفعّلاً على العنوان المؤقت)
