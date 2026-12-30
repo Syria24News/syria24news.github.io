@@ -38,7 +38,9 @@ def load_site():
     data = yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8")) or {}
     return {
         "name": str(data.get("name") or "حسان الضويحي").strip(),
+        "title": str(data.get("title") or "رأيٌ وفكر").strip(),
         "about": str(data.get("about") or "").strip(),
+        "note": str(data.get("note") if data.get("note") is not None else "آراء شخصية لا تمثل سوريا 24.").strip(),
         "noindex": bool(data.get("noindex", True)),
     }
 
@@ -167,7 +169,7 @@ def header(site, base, active):
         f'<a href="{href}"{" class=\"on\" aria-current=\"page\"" if on else ""}>{e(label)}</a>'
         for label, href, on in nav)
     return f"""<header class="top"><div class="top-in">
-<a class="brand" href="{home}">{QUILL.format(rx=7)}<span class="bar" aria-hidden="true"></span><span>كتابات {e(site['name'])}</span></a>
+<a class="brand" href="{home}">{QUILL.format(rx=7)}<span class="bar" aria-hidden="true"></span><span>{e(site['name'])}</span></a>
 <button type="button" class="mode" aria-label="تبديل الوضع الليلي والنهاري"><span class="pill"><span class="knob"></span></span></button>
 </div></header>
 <nav class="sections" aria-label="أقسام المدونة"><div class="wrap">{links}</div></nav>
@@ -175,7 +177,8 @@ def header(site, base, active):
 
 
 def footer(site):
-    return f"""<footer class="foot">© {date.today().year} {e(site['name'])}. جميع الحقوق محفوظة.</footer>
+    note = f'<p class="note">{e(site["note"])}</p>' if site["note"] else ""
+    return f"""<footer class="foot"><p>© {date.today().year} {e(site['name'])}، جميع الحقوق محفوظة.</p>{note}</footer>
 """
 
 
@@ -204,11 +207,15 @@ def build_home(site, posts, ver):
         for c in ["الكل"] + CATS)
     cards = "\n".join(card(p, base) for p in posts)
     about = f'<p class="about">{e(site["about"])}</p>' if site["about"] else ""
-    name_html = e(site["name"])
-    out = head(site, f"كتابات {site['name']}", site["about"] or f"كتابات {site['name']} وأفكاره", base, ver)
+    words = site["title"].split()
+    if len(words) > 1:
+        title_html = e(" ".join(words[:-1])) + f' <span class="g">{e(words[-1])}</span>'
+    else:
+        title_html = f'<span class="g">{e(site["title"])}</span>'
+    out = head(site, f"{site['title']} | {site['name']}", site["about"] or f"{site['title']}: كتابات {site['name']}", base, ver)
     out += header(site, base, "home")
     out += f"""<section class="band home">
-<h1>كتابات وأفكار <span class="g">{name_html}</span></h1>
+<h1>{title_html}</h1>
 {about}
 {search_form(base, True)}
 <div class="chips" role="group" aria-label="التصنيف">{chips}</div>
@@ -219,6 +226,7 @@ def build_home(site, posts, ver):
 {cards}
 </div>
 <p class="empty" hidden>لا توجد كتابات تطابق ما تبحث عنه.</p>
+<nav class="pager" aria-label="صفحات الكتابات" hidden></nav>
 </main>
 """
     out += footer(site)
@@ -240,13 +248,13 @@ def build_post(site, p, prev, nxt, ver):
              if nxt else "<span></span>")
         pn = f'<div class="pns">{a}{b}</div>'
     about = e(site["about"]) if site["about"] else ""
-    out = head(site, f"{p['title']} | كتابات {site['name']}", p["summary"], base, ver)
+    out = head(site, f"{p['title']} | {site['title']} | {site['name']}", p["summary"], base, ver)
     out += header(site, base, p["cat"])
     out += f"""<section class="band slim">{search_form(base, False)}</section>
 <main class="wrap post">
 {toc_side}
 <article class="art">
-<div class="crumb"><a href="{base or './'}">كتابات {e(site['name'])}</a><span>›</span><a href="{base}?c={e(p['cat'])}">{e(p['cat'])}</a><span>›</span><span>{e(p['title'])}</span></div>
+<div class="crumb"><a href="{base or './'}">{e(site['title'])}</a><span>›</span><a href="{base}?c={e(p['cat'])}">{e(p['cat'])}</a><span>›</span><span>{e(p['title'])}</span></div>
 <h1>{e(p['title'])}</h1>
 <div class="byline">{QUILL.format(rx=24)}<span class="by"><span>بقلم <strong>{e(site['name'])}</strong></span><span class="mute">{ar_date(p['date'])} · {minutes_label(p['mins'])} قراءة</span></span><span class="tag">{e(p['cat'])}</span></div>
 {toc_box}

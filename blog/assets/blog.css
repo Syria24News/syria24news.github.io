@@ -105,6 +105,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .author p{margin:6px 0 14px;color:var(--mute)}
 .all{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--g);font-weight:700}
 .foot{background:var(--head);border-top:1px solid var(--line);padding:22px 24px;text-align:center;color:var(--mute);font-size:14px}
+.foot p{margin:0}.foot .note{margin-top:4px;font-size:13px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:28px}
+.pager[hidden]{display:none}
+.pager button{min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.pager button[aria-current=page]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.pager button:disabled{opacity:.4;cursor:default}
 
 @media(max-width:1279px){
 .post{grid-template-columns:minmax(0,1fr) 280px}
